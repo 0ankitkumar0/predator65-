@@ -1,6 +1,10 @@
+
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 function YachtGallery() {
+  const { t } = useTranslation();
+
   const images = [
     '/images/yacht-1.jpg',
     '/images/yacht-2.jpg',
@@ -14,7 +18,7 @@ function YachtGallery() {
         <img
           key={index}
           src={image}
-          alt={`Yacht view ${index + 1}`}
+          alt={t('galleryView', { number: index + 1 })}
           className="yacht-thumbnail"
         />
       ))}

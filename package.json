@@ -7,9 +7,11 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^12.1.5",
     "@testing-library/user-event": "^13.5.0",
+    "i18next": "22.5.1",
     "leaflet": "1.9.4",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
+    "react-i18next": "12.3.1",
     "react-scripts": "5.0.1",
     "three": "0.160.1",
     "web-vitals": "^2.1.4"

@@ -1,15 +1,16 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const species = [
-  'Blue Marlin',
-  'Mahi-Mahi',
-  'Yellowfin Tuna',
-  'Wahoo',
-  'Sailfish',
-  'Barracuda',
-  'King Mackerel',
-  'Snapper'
+  'speciesBlueMarlin',
+  'speciesMahiMahi',
+  'speciesTuna',
+  'speciesWahoo',
+  'speciesSailfish',
+  'speciesBarracuda',
+  'speciesMackerel',
+  'speciesSnapper'
 ];
 
 function FishIcon() {
@@ -34,17 +35,19 @@ function FishIcon() {
 }
 
 function TargetSpecies() {
+  const { t } = useTranslation();
+
   return (
     <section className="target-species">
-      <h2>Target Species</h2>
+      <h2>{t('speciesTitle')}</h2>
 
       <div className="species-grid">
         {species.map((fish) => (
           <div className="species-card" key={fish}>
             <FishIcon />
             <span>
-              <span style={{fontSize: '13px',fontWeight: 500}}>
-                {fish}
+              <span style={{ fontSize: '13px', fontWeight: 500 }}>
+                {t(fish)}
               </span>
             </span>
           </div>

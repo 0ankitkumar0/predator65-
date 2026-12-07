@@ -1,4 +1,6 @@
+
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './InteractiveMap.css';
@@ -15,6 +17,8 @@ function LocationIcon() {
 }
 
 function InteractiveMap() {
+  const { t } = useTranslation();
+
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -75,26 +79,26 @@ function InteractiveMap() {
 
   return (
     <section className="interactive-map-section">
-      <h2>Meeting Point &amp; Pickup</h2>
+      <h2>{t('mapTitle')}</h2>
 
       <div className="meeting-point-address">
         <LocationIcon />
-        <span>Paradise Island Marina, Nassau, Bahamas</span>
+        <span>{t('mapAddress')}</span>
       </div>
 
       <div
         className={`interactive-map-viewer ${isFullscreen ? 'is-fullscreen' : ''}`}
         role={isFullscreen ? 'dialog' : undefined}
         aria-modal={isFullscreen || undefined}
-        aria-label={isFullscreen ? 'Fullscreen map' : undefined}
+        aria-label={isFullscreen ? t('mapFullscreen') : undefined}
       >
         {isFullscreen && (
           <div className="interactive-map-fullscreen-header">
-            <h3>Meeting Point &amp; Pickup</h3>
+            <h3>{t('mapTitle')}</h3>
             <button
               className="interactive-map-close"
               onClick={() => setIsFullscreen(false)}
-              aria-label="Close fullscreen map"
+              aria-label={t('mapClose')}
               type="button"
               autoFocus
             >
@@ -106,23 +110,35 @@ function InteractiveMap() {
         <div
           className="interactive-map-container"
           ref={mapContainerRef}
-          aria-label="Interactive map"
+          aria-label={t('mapInteractive')}
         />
 
         <div className="interactive-map-controls">
-          <button type="button" title="Zoom In" aria-label="Zoom in"
-            onClick={() => mapInstanceRef.current?.zoomIn()}>
+          <button
+            type="button"
+            title={t('mapZoomInTitle')}
+            aria-label={t('mapZoomInAria')}
+            onClick={() => mapInstanceRef.current?.zoomIn()}
+          >
             +
           </button>
 
-          <button type="button" title="Zoom Out" aria-label="Zoom out"
-            onClick={() => mapInstanceRef.current?.zoomOut()}>
+          <button
+            type="button"
+            title={t('mapZoomOutTitle')}
+            aria-label={t('mapZoomOutAria')}
+            onClick={() => mapInstanceRef.current?.zoomOut()}
+          >
             −
           </button>
 
           {!isFullscreen && (
-            <button type="button" title="Fullscreen" aria-label="Open fullscreen map"
-              onClick={() => setIsFullscreen(true)}>
+            <button
+              type="button"
+              title={t('mapFullscreenTitle')}
+              aria-label={t('mapOpenFullscreen')}
+              onClick={() => setIsFullscreen(true)}
+            >
               ⛶
             </button>
           )}
@@ -130,7 +146,7 @@ function InteractiveMap() {
       </div>
 
       <p className="interactive-map-note">
-        Hotel pickup is available upon request.
+        {t('mapPickupNote')}
       </p>
     </section>
   );

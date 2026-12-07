@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import './PickupCancellation.css';
 
 function CheckIcon({ color }) {
@@ -22,42 +23,32 @@ function CheckIcon({ color }) {
 }
 
 function PickupCancellation() {
+  const { t } = useTranslation();
+
   return (
     <section className="pickup-cancellation-section">
 
       {/* FREE HOTEL PICKUP */}
-
       <div className="hotel-pickup-box">
         <div className="notice-title">
           <CheckIcon color="#00a84f" />
-
-          <h3>Free Hotel Pickup Included</h3>
+          <h3>{t('pickupFreeTitle')}</h3>
         </div>
 
-        <p>
-          We'll pick you up from your hotel lobby 30 minutes
-          before tour start time. Pickup is available from
-          most Nassau and Paradise Island hotels.
-        </p>
+        <p>{t('pickupFreeDescription')}</p>
       </div>
 
       {/* CANCELLATION POLICY */}
-
       <div className="cancellation-policy-section">
-        <h2>Cancellation Policy</h2>
+        <h2>{t('cancellationTitle')}</h2>
 
         <div className="free-cancellation-box">
           <div className="notice-title">
             <CheckIcon color="#075bff" />
-
-            <h3>Free Cancellation</h3>
+            <h3>{t('cancellationFreeTitle')}</h3>
           </div>
 
-          <p>
-            Cancel up to 24 hours before your tour starts
-            for a full refund. Weather cancellations are
-            fully refundable.
-          </p>
+          <p>{t('cancellationFreeDescription')}</p>
         </div>
       </div>
 

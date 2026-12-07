@@ -1,24 +1,23 @@
 
 import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './RecommendedYachts.css';
 
-// 1. YACHT DATA
-// Create five yacht cards using the same demo details.
+// Yacht data
 const yachts = [1, 2, 3, 4, 5].map((id) => ({
   id,
   name: 'Princess S72',
   price: '€1,120'
 }));
 
-// Yacht features displayed at the bottom of each card.
+// Yacht features
 const features = [
   { type: 'guest', value: '8 + 2' },
   { type: 'cabin', value: '4 + 2' },
   { type: 'bath', value: '4 + 2' }
 ];
 
-// 2. FEATURE ICONS
-// Display a different SVG icon based on the feature type.
+// Feature icons
 function FeatureIcon({ type }) {
   return (
     <svg
@@ -55,8 +54,7 @@ function FeatureIcon({ type }) {
   );
 }
 
-// 3. HEART ICON
-// This icon appears when a yacht is added to favorites.
+// Heart icon
 function HeartIcon() {
   return (
     <svg
@@ -72,9 +70,10 @@ function HeartIcon() {
   );
 }
 
-// 4. YACHT CARD
-// Display the image, name, rating, price, location and features.
+// Yacht card
 function YachtCard({ yacht, favorite, onFavorite }) {
+  const { t } = useTranslation();
+
   return (
     <article className="rec-yacht-card">
 
@@ -91,7 +90,9 @@ function YachtCard({ yacht, favorite, onFavorite }) {
           type="button"
           className={`rec-favorite ${favorite ? 'is-favorite' : ''}`}
           aria-label={
-            favorite ? 'Remove from favorites' : 'Add to favorites'
+            favorite
+              ? t('recommendedRemoveFavorite')
+              : t('recommendedAddFavorite')
           }
           aria-pressed={favorite}
           onClick={() => onFavorite(yacht.id)}
@@ -100,13 +101,13 @@ function YachtCard({ yacht, favorite, onFavorite }) {
         </button>
       </div>
 
-      {/* Yacht name and star rating */}
+      {/* Yacht name and rating */}
       <div className="rec-card-heading">
         <h3>{yacht.name}</h3>
 
         <div
           className="rec-card-rating"
-          aria-label="4 out of 5 stars"
+          aria-label={t('recommendedRating')}
         >
           <span>★★★★</span>
           <span className="rec-empty-star">★</span>
@@ -115,22 +116,24 @@ function YachtCard({ yacht, favorite, onFavorite }) {
 
       {/* Yacht price */}
       <div className="rec-card-price">
-        <span>FROM</span>{' '}
-        <strong>{yacht.price} P/W</strong>
+        <span>{t('recommendedFrom')}</span>{' '}
+        <strong>
+          {yacht.price} {t('recommendedPerWeek')}
+        </strong>
       </div>
 
       {/* Yacht location */}
       <div className="rec-card-location">
         <span
           className="rec-italy-flag"
-          aria-label="Italy"
+          aria-label={t('recommendedCountry')}
         >
           <i></i>
           <i></i>
           <i></i>
         </span>
 
-        <span>PORTISCO, ITALY</span>
+        <span>{t('recommendedLocation')}</span>
       </div>
 
       {/* Guest, cabin and bathroom details */}
@@ -146,25 +149,20 @@ function YachtCard({ yacht, favorite, onFavorite }) {
   );
 }
 
-// 5. MAIN COMPONENT
-// Manage yacht favorites and carousel interactions.
+// Main component
 function RecommendedYachts() {
+  const { t } = useTranslation();
 
-  // Store the IDs of favorite yachts.
   const [favorites, setFavorites] = useState([]);
-
-  // Store a reference to the carousel element.
   const trackRef = useRef(null);
 
-  // Store the mouse position during dragging.
   const dragRef = useRef({
     active: false,
     startX: 0,
     scrollLeft: 0
   });
 
-  // 6. FAVORITE FUNCTION
-  // Add or remove a yacht from favorites.
+  // Add or remove favorites
   function toggleFavorite(id) {
     setFavorites((current) =>
       current.includes(id)
@@ -173,8 +171,7 @@ function RecommendedYachts() {
     );
   }
 
-  // 7. MOUSE DRAGGING
-  // Save the starting position when dragging begins.
+  // Start mouse dragging
   function startDrag(event) {
     if (event.button !== 0) return;
     if (event.target.closest('button, a')) return;
@@ -189,7 +186,7 @@ function RecommendedYachts() {
     };
   }
 
-  // Move the carousel when the mouse is dragged.
+  // Move carousel
   function moveDrag(event) {
     if (!dragRef.current.active || !trackRef.current) return;
 
@@ -201,13 +198,12 @@ function RecommendedYachts() {
       dragRef.current.scrollLeft - distance;
   }
 
-  // Stop dragging when the mouse is released.
+  // Stop dragging
   function stopDrag() {
     dragRef.current.active = false;
   }
 
-  // 8. KEYBOARD NAVIGATION
-  // Scroll using the left and right arrow keys.
+  // Keyboard navigation
   function handleKeyDown(event) {
     let direction = 0;
 
@@ -224,7 +220,6 @@ function RecommendedYachts() {
     });
   }
 
-  // 9. RENDER COMPONENT
   return (
     <section className="recommended-yachts-section">
 
@@ -233,7 +228,7 @@ function RecommendedYachts() {
         className="recommended-yachts-track"
         ref={trackRef}
         tabIndex={0}
-        aria-label="Recommended yachts carousel"
+        aria-label={t('recommendedCarousel')}
         onMouseDown={startDrag}
         onMouseMove={moveDrag}
         onMouseUp={stopDrag}
@@ -253,9 +248,9 @@ function RecommendedYachts() {
       {/* Contact information banner */}
       <div className="rec-contact-banner">
         <p>
-          Need more details, Dont Worry!{' '}
+          {t('recommendedContactText')}{' '}
           <a href="mailto:?subject=Yacht%20Charter%20Enquiry">
-            Get In Touch.
+            {t('recommendedContactLink')}
           </a>
         </p>
       </div>

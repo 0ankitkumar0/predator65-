@@ -183,4 +183,20 @@
     padding: 8px 15px;
     font-size: 11px;
   }
+
+.language-select {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 20px;
+  padding: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.language-select option {
+  color: #202124;
+  background: #ffffff;
+}
+
 }

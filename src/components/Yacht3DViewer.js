@@ -1,14 +1,16 @@
+
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import './Yacht3DViewer.css';
 
 const buttons = [
-  { type: 'left', icon: '↶', label: 'Rotate Left' },
-  { type: 'right', icon: '↷', label: 'Rotate Right' },
-  { type: 'in', icon: '+', label: 'Zoom In' },
-  { type: 'out', icon: '−', label: 'Zoom Out' }
+  { type: 'left', icon: '↶', label: 'viewerRotateLeft' },
+  { type: 'right', icon: '↷', label: 'viewerRotateRight' },
+  { type: 'in', icon: '+', label: 'viewerZoomIn' },
+  { type: 'out', icon: '−', label: 'viewerZoomOut' }
 ];
 
 // Shared setup for both default and uploaded GLB viewers
@@ -236,6 +238,8 @@ function createViewer(container, source, viewerRef, setStatus, uploaded = false)
 }
 
 function Yacht3DViewer() {
+  const { t } = useTranslation();
+
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const [status, setStatus] = useState('loading');
@@ -337,16 +341,23 @@ function Yacht3DViewer() {
   );
 
   return (
-    <section className="yacht-3d-section" aria-label="Interactive yacht 3D model">
+    <section
+      className="yacht-3d-section"
+      aria-label={t('viewerSection')}
+    >
 
       {/* DEFAULT YACHT VIEWER */}
       <div className="yacht-3d-container" ref={containerRef}>
         {status === 'ready' && (
           <div className="yacht-3d-controls">
             {buttons.map((btn) => (
-              <button key={btn.type} type="button"
-                title={btn.label} aria-label={btn.label}
-                onClick={() => handleControl(btn.type)}>
+              <button
+                key={btn.type}
+                type="button"
+                title={t(btn.label)}
+                aria-label={t(btn.label)}
+                onClick={() => handleControl(btn.type)}
+              >
                 {btn.icon}
               </button>
             ))}
@@ -356,14 +367,13 @@ function Yacht3DViewer() {
         {status === 'loading' && (
           <div className="yacht-3d-message">
             <div className="yacht-3d-spinner"></div>
-            <span>Loading 3D Yacht...</span>
+            <span>{t('viewerLoading')}</span>
           </div>
         )}
 
         {status === 'error' && (
           <div className="yacht-3d-message yacht-3d-error">
-            Unable to load 3D yacht model.
-            Check public/models/yacht.glb
+            {t('viewerLoadError')}
           </div>
         )}
       </div>
@@ -373,8 +383,8 @@ function Yacht3DViewer() {
 
         <div className="yacht-upload-header">
           <div>
-            <h3>Upload Your 3D Model</h3>
-            <p>Upload a GLB file to view and interact with your own 3D model.</p>
+            <h3>{t('viewerUploadTitle')}</h3>
+            <p>{t('viewerUploadDescription')}</p>
           </div>
 
           <div className="yacht-upload-actions">
@@ -384,7 +394,7 @@ function Yacht3DViewer() {
               accept=".glb,model/gltf-binary"
               hidden
               onChange={handleUpload}
-              aria-label="Choose GLB model"
+              aria-label={t('viewerChooseFile')}
             />
 
             <button
@@ -393,7 +403,7 @@ function Yacht3DViewer() {
               onClick={resetUpload}
               disabled={uploadStatus === 'idle'}
             >
-              Reset
+              {t('viewerReset')}
             </button>
           </div>
         </div>
@@ -407,7 +417,7 @@ function Yacht3DViewer() {
               onClick={() => fileInputRef.current?.click()}
             >
               {uploadIcon}
-              <span>Upload GLB</span>
+              <span>{t('viewerUploadButton')}</span>
             </button>
           )}
 
@@ -419,33 +429,37 @@ function Yacht3DViewer() {
                 onClick={() => fileInputRef.current?.click()}
               >
                 {uploadIcon}
-                <span>Upload GLB</span>
+                <span>{t('viewerUploadButton')}</span>
               </button>
 
-              <strong>No model uploaded</strong>
-              <span>Select a .glb file to preview it here.</span>
+              <strong>{t('viewerNoModel')}</strong>
+              <span>{t('viewerSelectFile')}</span>
             </div>
           )}
 
           {uploadStatus === 'loading' && (
             <div className="yacht-3d-message">
               <div className="yacht-3d-spinner"></div>
-              <span>Loading Uploaded GLB...</span>
+              <span>{t('viewerUploading')}</span>
             </div>
           )}
 
           {uploadStatus === 'error' && (
             <div className="yacht-3d-message yacht-3d-error">
-              Unable to load this model. Please select a valid .glb file.
+              {t('viewerUploadError')}
             </div>
           )}
 
           {uploadStatus === 'ready' && (
             <div className="yacht-3d-controls">
               {buttons.map((btn) => (
-                <button key={btn.type} type="button"
-                  title={btn.label} aria-label={btn.label}
-                  onClick={() => handleControl(btn.type, 'upload')}>
+                <button
+                  key={btn.type}
+                  type="button"
+                  title={t(btn.label)}
+                  aria-label={t(btn.label)}
+                  onClick={() => handleControl(btn.type, 'upload')}
+                >
                   {btn.icon}
                 </button>
               ))}

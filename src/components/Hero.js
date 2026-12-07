@@ -1,7 +1,11 @@
+
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import './Hero.css';
 
 function Hero() {
+  const { t } = useTranslation();
+
   return (
     <section className="hero">
       <div className="hero-content">
@@ -11,7 +15,7 @@ function Hero() {
           type="button"
           className="hero-back-btn"
           onClick={() => window.history.back()}
-          aria-label="Go back"
+          aria-label={t('heroBack')}
         >
           <svg
             width="24"
@@ -30,7 +34,7 @@ function Hero() {
         </button>
 
         {/* Yacht Title */}
-        <h1>Predator 65 SportFly</h1>
+        <h1>{t('heroTitle')}</h1>
 
         {/* Rating */}
         <div className="hero-rating">
@@ -39,11 +43,9 @@ function Hero() {
 
         {/* Yacht Description */}
         <p>
-          Low, sharp and engineered to command attention,
-          the Predator 65 Sportfly is defined by confidence and control.
+          {t('heroDescription1')}
           <br />
-          The SkyHelm™ transforms the upper deck into the open air driving
-          experience you crave or a private retreat for sunset drinks.
+          {t('heroDescription2')}
         </p>
 
       </div>

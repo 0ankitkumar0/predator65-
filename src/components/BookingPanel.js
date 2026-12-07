@@ -1,14 +1,9 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './BookingPanel.css';
 
-// 1. DEMO DATA: ye sab local data hai, backend/API nahi.
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
-];
-
-const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+// Demo time slots and prices
 const TIMES = ['08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM'];
 
 const MAY_PRICES = {
@@ -20,35 +15,35 @@ const MAY_PRICES = {
 const PACKAGES = [
   {
     id: 'half',
-    name: 'Half-Day Charter',
+    name: 'bookingHalfName',
     price: 230,
-    description: 'Basic equipment • Bait & tackle'
+    description: 'bookingHalfDescription'
   },
   {
     id: 'full',
-    name: 'Full-Day Adventure',
+    name: 'bookingFullName',
     price: 280,
-    description: 'Premium equipment • All bait & tackle',
+    description: 'bookingFullDescription',
     popular: true
   },
   {
     id: 'extended',
-    name: 'Extended Deep Sea',
+    name: 'bookingExtendedName',
     price: 350,
-    description: 'Top-tier equipment • Premium bait'
+    description: 'bookingExtendedDescription'
   }
 ];
 
-// 2. HELPERS: date/price ko screen par dikhane ke liye.
+// Date and price helpers
 const pad = (n) => String(n).padStart(2, '0');
 const money = (n) => n.toLocaleString('en-US');
 
-function formatDate(value) {
+function formatDate(value, shortMonths) {
   const [year, month, day] = value.split('-').map(Number);
-  return `${pad(day)} ${MONTHS[month - 1].slice(0, 3).toUpperCase()} ${year}`;
+  return `${pad(day)} ${shortMonths[month - 1]} ${year}`;
 }
 
-// PDF ke May 2021 calendar ka original demo layout maintain kiya hai.
+// Keep original demo calendar layout
 function calendarDays(year, month) {
   if (year === 2021 && month === 4) {
     return [
@@ -81,7 +76,7 @@ function calendarDays(year, month) {
   });
 }
 
-// Available date demo price.
+// Demo availability and prices
 function dayPrice(year, month, day) {
   if (year === 2021 && month === 4) {
     return MAY_PRICES[day] || null;
@@ -92,7 +87,7 @@ function dayPrice(year, month, day) {
     : null;
 }
 
-// 3. ICONS: existing design same SVG icons.
+// Existing icons
 function PencilIcon() {
   return (
     <svg
@@ -142,7 +137,7 @@ function CheckIcon() {
   );
 }
 
-// 4. ACCORDION: heading click se section open/close hota hai.
+// Accordion
 function Accordion({ title, open, onToggle, children }) {
   return (
     <section className="booking-section">
@@ -161,7 +156,7 @@ function Accordion({ title, open, onToggle, children }) {
   );
 }
 
-// 5. CALENDAR: month change aur available date select hoti hai.
+// Calendar
 function Calendar({
   viewMonth,
   selectedDate,
@@ -169,24 +164,42 @@ function Calendar({
   onMonthChange,
   onDateChange
 }) {
+  const { t } = useTranslation();
+
+  const months = t('bookingMonths', { returnObjects: true });
+  const days = t('bookingDays', { returnObjects: true });
+
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
 
   return (
     <div className="calendar-content">
       <div className="calendar-toolbar">
-        <strong>{MONTHS[month]} {year}</strong>
+        <strong>{months[month]} {year}</strong>
 
         <div className="calendar-navigation">
-          <button type="button" onClick={() => onMonthChange(-1)}
-            aria-label="Previous month">◀</button>
-          <button type="button" onClick={() => onMonthChange(1)}
-            aria-label="Next month">▶</button>
+          <button
+            type="button"
+            onClick={() => onMonthChange(-1)}
+            aria-label={t('bookingPreviousMonth')}
+          >
+            ◀
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onMonthChange(1)}
+            aria-label={t('bookingNextMonth')}
+          >
+            ▶
+          </button>
         </div>
       </div>
 
       <div className="calendar-weekdays">
-        {DAYS.map((day) => <span key={day}>{day}</span>)}
+        {days.map((day, index) => (
+          <span key={index}>{day}</span>
+        ))}
       </div>
 
       <div className="calendar-grid">
@@ -212,9 +225,16 @@ function Calendar({
               className={className}
               disabled={!price}
               onClick={() => onDateChange(cell.day)}
-              aria-label={price
-                ? `${cell.day} ${MONTHS[month]}, €${price}`
-                : `${cell.day} unavailable`
+              aria-label={
+                price
+                  ? t('bookingAvailableDate', {
+                      day: cell.day,
+                      month: months[month],
+                      price: money(price)
+                    })
+                  : t('bookingUnavailableDate', {
+                      day: cell.day
+                    })
               }
             >
               <span className="calendar-day-number">
@@ -228,13 +248,13 @@ function Calendar({
       </div>
 
       <p className="calendar-note">
-        Green dates are available. Prices vary by date.
+        {t('bookingCalendarNote')}
       </p>
     </div>
   );
 }
 
-// Same field layout Date, Passengers aur Departure ke liye reuse hota hai.
+// Reusable booking field
 function Field({ title, help, children }) {
   return (
     <div className="booking-field-row">
@@ -247,7 +267,7 @@ function Field({ title, help, children }) {
   );
 }
 
-// 6. TRIP DETAILS: date, passengers, departure time aur time slots.
+// Trip details
 function TripDetails({
   date,
   onShowCalendar,
@@ -258,44 +278,68 @@ function TripDetails({
   slotsOpen,
   onSlotsToggle
 }) {
+  const { t } = useTranslation();
+
+  const shortMonths = t('bookingShortMonths', {
+    returnObjects: true
+  });
+
   return (
     <div className="booking-dates-content">
-      <Field title="When?" help="Select you want to go.">
-        <button type="button" className="booking-value-box"
-          onClick={onShowCalendar}>
-          {formatDate(date)}
+      <Field
+        title={t('bookingWhen')}
+        help={t('bookingWhenHelp')}
+      >
+        <button
+          type="button"
+          className="booking-value-box"
+          onClick={onShowCalendar}
+        >
+          {formatDate(date, shortMonths)}
         </button>
       </Field>
 
-      <Field title="Number of Passengers?" help="Number of people traveling.">
+      <Field
+        title={t('bookingPassengersTitle')}
+        help={t('bookingPassengersHelp')}
+      >
         <div className="passenger-controls">
           <button
             type="button"
             onClick={() => onPassengerChange(-1)}
-            aria-label="Decrease passengers"
+            aria-label={t('bookingDecreasePassengers')}
             disabled={passengers <= 1}
-          >−</button>
+          >
+            −
+          </button>
 
           <span>{pad(passengers)}</span>
 
           <button
             type="button"
             onClick={() => onPassengerChange(1)}
-            aria-label="Increase passengers"
+            aria-label={t('bookingIncreasePassengers')}
             disabled={passengers >= 20}
-          >+</button>
+          >
+            +
+          </button>
         </div>
       </Field>
 
-      <Field title="Departure Time?" help="Your preferred time.">
+      <Field
+        title={t('bookingDepartureTitle')}
+        help={t('bookingDepartureHelp')}
+      >
         <select
           className="booking-value-box booking-time-select"
           value={time}
           onChange={(e) => onTimeChange(e.target.value)}
-          aria-label="Departure time"
+          aria-label={t('bookingDepartureAria')}
         >
           {TIMES.map((slot) => (
-            <option key={slot} value={slot}>{slot}</option>
+            <option key={slot} value={slot}>
+              {slot}
+            </option>
           ))}
         </select>
       </Field>
@@ -308,7 +352,7 @@ function TripDetails({
       >
         <span className="time-slots-label">
           <span className="clock-symbol">◷</span>
-          Available Time Slots
+          {t('bookingAvailableSlots')}
         </span>
         <span>{slotsOpen ? '⌃' : '⌄'}</span>
       </button>
@@ -331,7 +375,7 @@ function TripDetails({
   );
 }
 
-// 7. PACKAGES: package select aur optional camera add-on.
+// Package options
 function PackageOptions({
   selectedId,
   onSelect,
@@ -340,6 +384,8 @@ function PackageOptions({
   addCamera,
   onCameraChange
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="booking-packages">
       {PACKAGES.map((item) => (
@@ -355,11 +401,20 @@ function PackageOptions({
           >
             <span className="package-information">
               <span className="package-title">
-                {item.name}
-                {item.popular && <span className="popular-tag">Popular</span>}
+                {t(item.name)}
+
+                {item.popular && (
+                  <span className="popular-tag">
+                    {t('bookingPopular')}
+                  </span>
+                )}
               </span>
-              <span className="package-description">{item.description}</span>
+
+              <span className="package-description">
+                {t(item.description)}
+              </span>
             </span>
+
             <strong>${item.price}</strong>
           </button>
 
@@ -372,7 +427,7 @@ function PackageOptions({
                 aria-expanded={customizeOpen}
               >
                 <PencilIcon />
-                Customize package
+                {t('bookingCustomize')}
               </button>
 
               {customizeOpen && (
@@ -382,7 +437,7 @@ function PackageOptions({
                     checked={addCamera}
                     onChange={(e) => onCameraChange(e.target.checked)}
                   />
-                  Add underwater camera (+$25)
+                  {t('bookingAddCamera')}
                 </label>
               )}
             </>
@@ -393,7 +448,7 @@ function PackageOptions({
   );
 }
 
-// 8. PRICING: package price x passengers + surcharge + extra.
+// Pricing details
 function Pricing({
   passengers,
   selected,
@@ -403,83 +458,91 @@ function Pricing({
   onBook,
   onQuote
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="booking-pricing-content">
       <div className="cancellation-badge">
         <CheckIcon />
-        <span>
-          Free cancellation before 9:00 AM on 04/10/2025 local time (EST)
-        </span>
+        <span>{t('bookingCancellationNotice')}</span>
       </div>
 
       <div className="pricing-row">
-        <span>{passengers} Adults @ ${selected.price}</span>
-        <strong>${money(passengers * selected.price)}</strong>
+        <span>
+          {t('bookingAdults', {
+            count: passengers,
+            price: selected.price
+          })}
+        </span>
+
+        <strong>
+          ${money(passengers * selected.price)}
+        </strong>
       </div>
 
       <div className="pricing-row secondary">
-        <span>Operational Surcharge</span>
+        <span>{t('bookingSurcharge')}</span>
         <span>${surcharge}</span>
       </div>
 
       {extra > 0 && (
         <div className="pricing-row secondary">
-          <span>Underwater Camera</span>
+          <span>{t('bookingCamera')}</span>
           <span>${extra}</span>
         </div>
       )}
 
       <div className="pricing-row pricing-total">
-        <strong>Options Total</strong>
+        <strong>{t('bookingOptionsTotal')}</strong>
         <strong>${money(total)}</strong>
       </div>
 
       <p className="payment-note">
-        Your payment will only be charged when the booking request
-        is confirmed by the boat operator.
+        {t('bookingPaymentNote')}
       </p>
 
-      <button type="button" className="book-now-btn" onClick={onBook}>
-        BOOK NOW
+      <button
+        type="button"
+        className="book-now-btn"
+        onClick={onBook}
+      >
+        {t('bookingBookNow')}
       </button>
 
       <p className="booking-question">
-        <strong>Have Questions?</strong>{' '}
-        Is there any additional information you want to ask us?
+        <strong>{t('bookingQuestionsTitle')}</strong>{' '}
+        {t('bookingQuestionsDescription')}
       </p>
 
-      <button type="button" className="quote-btn" onClick={onQuote}>
-        REQUEST A FREE QUOTE
+      <button
+        type="button"
+        className="quote-btn"
+        onClick={onQuote}
+      >
+        {t('bookingRequestQuote')}
       </button>
     </div>
   );
 }
 
-
-// 10. MAIN COMPONENT: state aur sections ko connect karta hai.
+// Main booking panel
 function BookingPanel() {
-  // Calendar me kaunsa month dikhana hai.
+  const { t } = useTranslation();
+
   const [viewMonth, setViewMonth] = useState(new Date(2021, 4, 1));
 
-  // User ki selected date aur uski selection ka status.
   const [selectedDate, setSelectedDate] = useState('2021-05-19');
   const [dateChanged, setDateChanged] = useState(false);
 
-  // Booking ke details.
   const [passengers, setPassengers] = useState(4);
   const [departureTime, setDepartureTime] = useState('08:00 AM');
 
-  // Full-Day package default selected hai.
   const [selectedPackage, setSelectedPackage] = useState('full');
 
-  // Time slots aur package customization ki visibility.
   const [slotsOpen, setSlotsOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [addCamera, setAddCamera] = useState(false);
 
-  // 'book', 'quote' ya '' (popup band).
-
-  // Chaar accordion sections ki open/close state.
   const [open, setOpen] = useState({
     availability: true,
     dates: true,
@@ -487,69 +550,92 @@ function BookingPanel() {
     pricing: true
   });
 
-  // Selected package nikaalkar total automatically calculate hota hai.
-  const selected = PACKAGES.find((item) => item.id === selectedPackage);
+  // Calculate total
+  const selected = PACKAGES.find(
+    (item) => item.id === selectedPackage
+  );
+
   const surcharge = 65;
   const extra = addCamera && selectedPackage === 'full' ? 25 : 0;
   const total = passengers * selected.price + surcharge + extra;
 
-  // Heading click par section toggle.
+  // Accordion
   const toggle = (section) => {
-    setOpen((prev) => ({ ...prev, [section]: !prev[section] }));
+    setOpen((prev) => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
   };
 
-  // Previous/next month show karo.
+  // Change calendar month
   const changeMonth = (step) => {
     setViewMonth((prev) =>
       new Date(prev.getFullYear(), prev.getMonth() + step, 1)
     );
   };
 
-  // Calendar se date select karo.
+  // Select date
   const chooseDate = (day) => {
     const year = viewMonth.getFullYear();
     const month = pad(viewMonth.getMonth() + 1);
+
     setSelectedDate(`${year}-${month}-${pad(day)}`);
     setDateChanged(true);
   };
 
-  // Passengers ko 1 se 20 ke beech rakho.
+  // Update passengers
   const changePassengers = (step) => {
-    setPassengers((prev) => Math.min(20, Math.max(1, prev + step)));
+    setPassengers((prev) =>
+      Math.min(20, Math.max(1, prev + step))
+    );
   };
 
-  // Time choose karne par optionally time slots close karo.
+  // Select departure time
   const changeTime = (time, closeSlots = false) => {
     setDepartureTime(time);
     if (closeSlots) setSlotsOpen(false);
   };
 
-  // Package change par customization reset hoti hai.
+  // Select package
   const choosePackage = (id) => {
     setSelectedPackage(id);
     setCustomizeOpen(false);
+
     if (id !== 'full') setAddCamera(false);
   };
 
   return (
     <aside className="booking-panel">
+
       {/* Base price */}
       <div className="booking-price">
-        <h3>Prices From</h3>
+        <h3>{t('bookingPricesFrom')}</h3>
+
         <div className="booking-price-line">
-          <svg viewBox="0 0 24 24" width="32" height="32"
-            fill="none" stroke="currentColor" strokeWidth="2.3"
-            strokeLinejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M3 3h9l9 9-9 9-9-9V3Z" />
           </svg>
+
           <strong>$230</strong>
-          <span>per person</span>
+          <span>{t('bookingPerPerson')}</span>
         </div>
       </div>
 
-      {/* Section 1: Availability Calendar */}
-      <Accordion title="Check Availability" open={open.availability}
-        onToggle={() => toggle('availability')}>
+      {/* Availability calendar */}
+      <Accordion
+        title={t('bookingAvailability')}
+        open={open.availability}
+        onToggle={() => toggle('availability')}
+      >
         <Calendar
           viewMonth={viewMonth}
           selectedDate={selectedDate}
@@ -559,39 +645,55 @@ function BookingPanel() {
         />
       </Accordion>
 
-      {/* Section 2: Date, Passengers & Time */}
-      <Accordion title="Select Dates & Duration" open={open.dates}
-        onToggle={() => toggle('dates')}>
+      {/* Date, passengers and departure time */}
+      <Accordion
+        title={t('bookingSelectDates')}
+        open={open.dates}
+        onToggle={() => toggle('dates')}
+      >
         <TripDetails
           date={selectedDate}
           onShowCalendar={() =>
-            setOpen((prev) => ({ ...prev, availability: true }))
+            setOpen((prev) => ({
+              ...prev,
+              availability: true
+            }))
           }
           passengers={passengers}
           onPassengerChange={changePassengers}
           time={departureTime}
           onTimeChange={changeTime}
           slotsOpen={slotsOpen}
-          onSlotsToggle={() => setSlotsOpen((prev) => !prev)}
+          onSlotsToggle={() =>
+            setSlotsOpen((prev) => !prev)
+          }
         />
       </Accordion>
 
-      {/* Section 3: Packages */}
-      <Accordion title="Packages" open={open.packages}
-        onToggle={() => toggle('packages')}>
+      {/* Packages */}
+      <Accordion
+        title={t('bookingPackages')}
+        open={open.packages}
+        onToggle={() => toggle('packages')}
+      >
         <PackageOptions
           selectedId={selectedPackage}
           onSelect={choosePackage}
           customizeOpen={customizeOpen}
-          onCustomize={() => setCustomizeOpen((prev) => !prev)}
+          onCustomize={() =>
+            setCustomizeOpen((prev) => !prev)
+          }
           addCamera={addCamera}
           onCameraChange={setAddCamera}
         />
       </Accordion>
 
-      {/* Section 4: Pricing Details */}
-      <Accordion title="Pricing Details" open={open.pricing}
-        onToggle={() => toggle('pricing')}>
+      {/* Pricing details */}
+      <Accordion
+        title={t('bookingPricingDetails')}
+        open={open.pricing}
+        onToggle={() => toggle('pricing')}
+      >
         <Pricing
           passengers={passengers}
           selected={selected}
@@ -599,7 +701,8 @@ function BookingPanel() {
           extra={extra}
           total={total}
         />
-      </Accordion>  
+      </Accordion>
+
     </aside>
   );
 }
